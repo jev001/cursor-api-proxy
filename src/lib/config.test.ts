@@ -20,6 +20,7 @@ describe("loadBridgeConfig", () => {
     expect(config.chatOnlyWorkspace).toBe(true);
     expect(config.sessionsLogPath).toBe(path.join("/workspace", "sessions.log"));
     expect(config.winCmdlineMax).toBe(30_000);
+    expect(config.modelMap).toEqual({});
   });
 
   it("assembles config from the centralized env layer", () => {

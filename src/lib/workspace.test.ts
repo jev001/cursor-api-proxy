@@ -31,6 +31,7 @@ function baseConfig(overrides: Partial<BridgeConfig> = {}): BridgeConfig {
     configDirs: [],
     multiPort: false,
     winCmdlineMax: 30_000,
+    modelMap: {},
     ...overrides,
   };
 }

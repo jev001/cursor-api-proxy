@@ -48,6 +48,8 @@ export type BridgeConfig = {
   multiPort: boolean;
   /** Windows CreateProcess command-line budget for prompt truncation (ignored on non-Windows). */
   winCmdlineMax: number;
+  /** User-defined request model name → Cursor CLI id (see env.ts / CURSOR_BRIDGE_MODEL_MAP*). */
+  modelMap: Record<string, string>;
 };
 
 export function loadBridgeConfig(opts: EnvOptions = {}): BridgeConfig {
@@ -101,5 +103,6 @@ export function loadBridgeConfig(opts: EnvOptions = {}): BridgeConfig {
     configDirs: env.configDirs ?? [],
     multiPort: env.multiPort,
     winCmdlineMax: env.winCmdlineMax,
+    modelMap: env.modelMap,
   };
 }

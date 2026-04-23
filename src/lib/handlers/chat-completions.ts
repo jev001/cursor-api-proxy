@@ -60,7 +60,7 @@ export async function handleChatCompletions(
   const body = JSON.parse(rawBody || "{}") as OpenAiChatCompletionRequest;
   const requested = normalizeModelId(body.model);
   const model = resolveModel(requested, lastRequestedModelRef, config);
-  const cursorModel = resolveToCursorModel(model) ?? model;
+  const cursorModel = resolveToCursorModel(model, config.modelMap) ?? model;
   // When request is "default", use defaultModel for response display (dashboard) if set; else echo "default"
   const displayModel =
     requested === "default" && config.defaultModel !== "default"

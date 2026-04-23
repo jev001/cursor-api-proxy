@@ -54,6 +54,7 @@ export async function handleModels(
   }));
   const anthropicAliases = getAnthropicModelAliases(
     models.map((m) => m.id),
+    config.modelMap,
   ).map((a) => ({
     id: a.id,
     object: "model" as const,

@@ -86,7 +86,7 @@ export async function handleAnthropicMessages(
     return;
   }
 
-  const cursorModel = resolveToCursorModel(model) ?? model;
+  const cursorModel = resolveToCursorModel(model, config.modelMap) ?? model;
 
   const trafficMessages: TrafficMessage[] = [];
   if (cleanSystem) {

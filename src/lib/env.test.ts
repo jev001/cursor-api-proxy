@@ -258,6 +258,33 @@ describe("loadEnvConfig", () => {
       true,
     );
   });
+
+  it("parses CURSOR_BRIDGE_MODEL_MAP and merges file with inline (inline wins)", () => {
+    const base = loadEnvConfig({
+      env: { CURSOR_BRIDGE_MODEL_MAP: '{"w":"opus-4.6"}' },
+    });
+    expect(base.modelMap).toEqual({ w: "opus-4.6" });
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cap-map-"));
+    const mapPath = path.join(tmp, "map.json");
+    fs.writeFileSync(
+      mapPath,
+      JSON.stringify({ a: "opus-4.6", b: "sonnet-4.5" }),
+    );
+    const merged = loadEnvConfig({
+      env: {
+        CURSOR_BRIDGE_MODEL_MAP_FILE: mapPath,
+        CURSOR_BRIDGE_MODEL_MAP: "b=sonnet-4.6",
+      },
+      cwd: tmp,
+    });
+    expect(merged.modelMap).toEqual({ a: "opus-4.6", b: "sonnet-4.6" });
+    try {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
+  });
 });
 
 describe("discoverAccountDirs filtering", () => {

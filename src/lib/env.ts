@@ -1,6 +1,8 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { loadCustomModelMapFile, parseCustomModelMap } from "./model-map.js";
+
 export type EnvSource = Record<string, string | undefined>;
 
 export type EnvOptions = {
@@ -44,6 +46,11 @@ export type LoadedEnv = {
    * On win32 the proxy truncates the prompt tail to stay under this budget.
    */
   winCmdlineMax: number;
+  /**
+   * Optional `client model id` (lowercase) → Cursor CLI model id; from CURSOR_BRIDGE_MODEL_MAP / _FILE.
+   * Inline env overrides the file when the same key appears in both.
+   */
+  modelMap: Record<string, string>;
 };
 
 export type AgentCommand = {
@@ -232,6 +239,17 @@ export function loadEnvConfig(opts: EnvOptions = {}): LoadedEnv {
     Math.max(4096, Number.isFinite(winCmdlineRaw) ? winCmdlineRaw : 30_000),
   );
 
+  const modelMapFile = envString(env, ["CURSOR_BRIDGE_MODEL_MAP_FILE"]);
+  const fromFile = modelMapFile
+    ? loadCustomModelMapFile(
+        resolveAbsolutePath(modelMapFile, cwd) ?? modelMapFile,
+      )
+    : {};
+  const fromInline = parseCustomModelMap(
+    envString(env, ["CURSOR_BRIDGE_MODEL_MAP"]),
+  );
+  const modelMap = { ...fromFile, ...fromInline };
+
   return {
     agentBin:
       envString(env, [
@@ -276,6 +294,7 @@ export function loadEnvConfig(opts: EnvOptions = {}): LoadedEnv {
     configDirs,
     multiPort: envBool(env, ["CURSOR_BRIDGE_MULTI_PORT"], false),
     winCmdlineMax,
+    modelMap,
   };
 }
 
